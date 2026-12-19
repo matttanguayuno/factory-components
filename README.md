@@ -7,8 +7,9 @@ An AI factory is a team of AI workers that turns a request ("make the Save butto
 bigger") into a finished pull request. This repository holds parts that any factory
 can borrow instead of writing them from scratch: a flow, workers, machines to run
 on, a quality grader and a skill. They follow the
-[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) 0.2.0, which
-[Warp Factories](https://www.warp.dev/factories) runs.
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) 0.2.0, the open
+format behind [Warp Factories](https://www.warp.dev/factories). See
+[Status](#status) for what Warp accepts today.
 
 With these parts, every change to an Uno app is:
 
@@ -105,9 +106,16 @@ An early draft, not yet run end to end.
 - Every file is checked against the Open Factory Spec's schemas on each push
   ([`scripts/validate.py`](scripts/validate.py)). The example factory, combined
   with these parts, also passes OFS Studio's cross-file checks.
-- Hosting your own parts is new in Warp. Its documentation doesn't yet say where
-  a shared flow file goes, so `blueprints/<name>.yaml` follows the other public
-  examples.
+- **Warp Factories can't borrow these parts yet.** Warp's validator accepts
+  `schemaVersion: v1alpha1` (not the spec's `0.2.0`), wants worker roles and code
+  forges in capitals (`IMPLEMENT`, `GITHUB`), and resolves `extends` only to Warp's
+  own library: it rejects `uno/app-factory` as an invalid hosted reference. Written
+  out in full in Warp's format, the example factory passes Warp's validator. For a
+  factory that runs on Warp today, see
+  [OFS Studio's own factory](https://github.com/matttanguayuno/ofs-studio/tree/main/factory),
+  which copies these parts.
+- The spec doesn't yet say where a shared flow file goes, so
+  `blueprints/<name>.yaml` follows the other public examples.
 - The Linux machine's setup comes from Uno's documentation. The macOS and Windows
   machines assume the .NET 10 SDK (and Xcode on macOS) are already installed.
 
