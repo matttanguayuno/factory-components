@@ -1,0 +1,29 @@
+name: Check the parts
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The spec version these parts are written for (0.2.0).
+      - uses: actions/checkout@v4
+        with:
+          repository: warpdotdev/open-factory-spec
+          ref: 131a6e04ef01c287967a0470a55a9cf48b05b907
+          path: .spec
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install jsonschema pyyaml
+
+      - run: python3 scripts/validate.py .spec/schemas .
