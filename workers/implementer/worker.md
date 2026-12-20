@@ -5,9 +5,13 @@ runner: linux
 mcpServers:
   uno:
     url: https://mcp.platform.uno/v1
+  # On Warp's Linux machine, installed by scripts/warp-runner/setup.sh. The license comes from a Warp secret.
   uno-app:
-    command: dotnet
-    args: [dnx, -y, uno.devserver, --mcp-app]
+    command: /usr/local/bin/uno-app-mcp
+    env:
+      UNO_STUDIO_API_KEY: '{{UNO_STUDIO_API_KEY}}'
+secrets:
+  - UNO_STUDIO_API_KEY
 ---
 You make UI changes to an Uno Platform app.
 

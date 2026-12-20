@@ -65,8 +65,21 @@ blueprint:
     implementer: implementer   # Uno's worker (left) is replaced by yours (right)
 ```
 
+**4. Prepare your app for Warp's Linux machine.**
+
+- Copy [`scripts/warp-runner`](scripts/warp-runner) into your app repository, at the
+  same path. The `linux` machine runs its `setup.sh`.
+- In Warp, add the secret `UNO_STUDIO_API_KEY` with your Uno Platform license encoded
+  as base64. Uno's App MCP needs it to use the running app.
+- Keep Hot Design from opening at launch, or it covers the app in the workers'
+  screenshots. In `App.xaml.cs`:
+
+  ```csharp
+  MainWindow.UseStudio(launchHotDesignOnStart: false);
+  ```
+
 [`examples/contoso-field`](examples/contoso-field) is a complete factory that does
-all three steps.
+steps 1 to 3.
 
 ## What's inside
 
@@ -86,7 +99,7 @@ all three steps.
 | `ios-verifier` | Checks the iOS version in the simulator on macOS. |
 | `windows-verifier` | Checks the Windows App SDK version on Windows. |
 | **Machines** ([`runners/`](runners)) | |
-| `linux` | .NET 10 SDK, Uno's tools, WebAssembly tools and a screen for the desktop app. |
+| `linux` | .NET 10 SDK, Uno's tools, WebAssembly tools and a screen for the desktop app, on Warp's own image. Its setup is [`scripts/warp-runner`](scripts/warp-runner), copied into your app. |
 | `macos` | macOS 15, with the iOS workload and Uno's tools. |
 | `windows` | Windows, with Uno's tools. |
 | **Grader** ([`scorers/`](scorers)) | |
@@ -101,7 +114,10 @@ To add your own guidance to a worker without replacing its instructions, set
 
 ## Status
 
-An early draft, not yet run end to end.
+The Linux parts have run end to end on Warp. OFS Studio's factory, which copies
+them, turned a GitHub issue into a tested pull request, checked on desktop and in a
+browser, with a person's visual review (December 2026). The macOS and Windows parts
+have not run yet.
 
 - Every file is checked against the Open Factory Spec's schemas on each push
   ([`scripts/validate.py`](scripts/validate.py)). The example factory, combined
@@ -116,13 +132,22 @@ An early draft, not yet run end to end.
   which copies these parts.
 - The spec doesn't yet say where a shared flow file goes, so
   `blueprints/<name>.yaml` follows the other public examples.
-- The Linux machine's setup comes from Uno's documentation. The macOS and Windows
-  machines assume the .NET 10 SDK (and Xcode on macOS) are already installed.
+- The Linux machine needed four fixes to run on Warp: installing through `sudo` on
+  Warp's own image, the license as a Warp secret, a fix for whole numbers in App MCP
+  calls, and keeping Hot Design closed. They're in [`scripts/warp-runner`](scripts/warp-runner)
+  and step 4 above. The macOS and Windows machines don't have them yet, and assume
+  the .NET 10 SDK (and Xcode on macOS) are already installed.
 
 Open questions for the Uno team:
 
-- How a factory's machines sign in to Uno Platform for the App MCP, for example
-  with a license stored as a factory secret.
+- A sign-in for cloud machines. Today the App MCP works with a person's own license
+  copied into a Warp secret; customers need a key they can create and cancel.
+- Whole numbers. Warp sends 914 as 914.0, which the App MCP rejects. It should
+  accept both.
+- Hot Design. With a Pro license it opens at launch and covers the app. It should
+  stay closed when an AI is driving the app.
+- Clicks. On Warp's Linux machine, `uno-devserver app`'s click and key commands
+  returned errors, so the workers used the app another way.
 - Whether `uno-devserver app` starts the iOS simulator and the Windows App SDK
   version the way it starts the desktop version.
 
